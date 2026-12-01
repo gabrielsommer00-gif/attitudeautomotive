@@ -11,7 +11,10 @@ import {
 } from 'lucide-react';
 import { BUSINESS_IDENTITY } from '../../services/catalog';
 import { repository } from '../../services/repository';
-import { buildWhatsAppLink } from '../../services/validation';
+import {
+  OFFICIAL_WHATSAPP_NUMBER,
+  buildWhatsAppLink,
+} from '../../services/validation';
 import type { CompanySettings } from '../../types/domain';
 
 interface ContactSectionProps {
@@ -27,20 +30,12 @@ export function ContactSection({ settings, onMessageSent }: ContactSectionProps)
   const [lgpdConsent, setLgpdConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentSuccess, setSentSuccess] = useState(false);
-  const [whatsappNotice, setWhatsappNotice] = useState(false);
 
-  const whatsappHref = buildWhatsAppLink(
-    settings.whatsappNumber,
-    'Olá! Gostaria de falar com a Attitude Centro Automotivo.'
-  );
-
-  const handleWhatsAppClick = () => {
-    if (whatsappHref) {
-      window.open(whatsappHref, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    setWhatsappNotice(true);
-  };
+  const whatsappHref =
+    buildWhatsAppLink(
+      settings.whatsappNumber || OFFICIAL_WHATSAPP_NUMBER,
+      'Olá! Gostaria de falar com a Attitude Centro Automotivo.'
+    ) || `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -168,23 +163,16 @@ export function ContactSection({ settings, onMessageSent }: ContactSectionProps)
                   <ExternalLink className="w-4 h-4 text-[#FF6B24] shrink-0" />
                 </a>
 
-                <button
-                  type="button"
-                  onClick={handleWhatsAppClick}
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="min-h-[46px] px-5 py-2.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] text-[#0A0C0F] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>WhatsApp</span>
-                </button>
+                </a>
               </div>
-
-              {whatsappNotice && !whatsappHref && (
-                <div className="p-3.5 rounded-lg bg-[#0A0C0F] border border-[#FF6B24]/50 text-xs text-[#D5DBE3] leading-relaxed">
-                  O número oficial de WhatsApp da Attitude Centro Automotivo ainda não
-                  foi cadastrado nas Configurações do painel administrativo. Nenhum
-                  número fictício é utilizado pela plataforma.
-                </div>
-              )}
             </div>
           </div>
 

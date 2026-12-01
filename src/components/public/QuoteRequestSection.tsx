@@ -3,22 +3,23 @@ import {
   AlertCircle,
   Camera,
   CheckCircle2,
-  Copy,
   FileWarning,
-  MessageSquareShare,
+  MessageCircle,
   Trash2,
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../../services/catalog';
 import { repository } from '../../services/repository';
 import {
+  OFFICIAL_WHATSAPP_NUMBER,
+  buildQuoteWhatsAppMessage,
   buildWhatsAppLink,
   formatBrazilPhone,
   isValidBrazilPhone,
   isValidVehicleYear,
+  openWhatsAppUrl,
 } from '../../services/validation';
 import type {
   CompanySettings,
-  QuoteRequest,
   UploadedPhotoAttachment,
 } from '../../types/domain';
 
@@ -51,8 +52,7 @@ export function QuoteRequestSection({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedRequest, setSubmittedRequest] = useState<QuoteRequest | null>(null);
-  const [copiedSummary, setCopiedSummary] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (preselectedService) {
@@ -150,7 +150,36 @@ export function QuoteRequestSection({
     if (!validate()) return;
 
     try {
-      const created = repository.submitQuoteRequest({
+      const additionalParts: string[] = [];
+      if (mileage.trim()) {
+        additionalParts.push(`Quilometragem: ${mileage.trim()}`);
+      }
+      if (photos.length > 0) {
+        additionalParts.push(
+          `${photos.length} foto(s) anexada(s) no formulário (enviarei no WhatsApp se necessário)`
+        );
+      }
+
+      const message = buildQuoteWhatsAppMessage({
+        clientName,
+        phone: whatsapp,
+        vehicleBrand,
+        vehicleModel,
+        vehicleYear,
+        desiredService,
+        problemDescription,
+        additionalInfo: additionalParts.join(' · ') || 'Nenhuma',
+      });
+
+      const waUrl =
+        buildWhatsAppLink(
+          settings.whatsappNumber || OFFICIAL_WHATSAPP_NUMBER,
+          message
+        ) || `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
+
+      openWhatsAppUrl(waUrl);
+
+      repository.submitQuoteRequest({
         clientName,
         whatsapp,
         vehicleBrand,
@@ -163,7 +192,7 @@ export function QuoteRequestSection({
         lgpdConsent,
       });
 
-      setSubmittedRequest(created);
+      setLastWhatsappUrl(waUrl);
       setClientName('');
       setWhatsapp('');
       setVehicleBrand('');
@@ -177,39 +206,10 @@ export function QuoteRequestSection({
       onRequestCreated?.();
     } catch (err) {
       setSubmitError(
-        err instanceof Error ? err.message : 'Erro ao registrar a solicitação.'
+        err instanceof Error ? err.message : 'Erro ao abrir solicitação no WhatsApp.'
       );
     }
   };
-
-  const buildSummaryText = (req: QuoteRequest) => {
-    return [
-      `Solicitação de Orçamento — Attitude Centro Automotivo`,
-      `Protocolo (Demo): ${req.protocol}`,
-      `Cliente: ${req.clientName}`,
-      `WhatsApp: ${req.whatsapp}`,
-      `Veículo: ${req.vehicleBrand} ${req.vehicleModel} (${req.vehicleYear})${
-        req.mileage ? ` · ${req.mileage} km` : ''
-      }`,
-      `Serviço desejado: ${req.desiredService}`,
-      `Descrição: ${req.problemDescription}`,
-    ].join('\n');
-  };
-
-  const handleCopySummary = async () => {
-    if (!submittedRequest) return;
-    try {
-      await navigator.clipboard.writeText(buildSummaryText(submittedRequest));
-      setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2500);
-    } catch {
-      setSubmitError('Não foi possível copiar o resumo automaticamente.');
-    }
-  };
-
-  const whatsappUrl = submittedRequest
-    ? buildWhatsAppLink(settings.whatsappNumber, buildSummaryText(submittedRequest))
-    : null;
 
   return (
     <section
@@ -281,108 +281,43 @@ export function QuoteRequestSection({
 
           {/* Coluna do formulário */}
           <div className="lg:col-span-7">
-            {submittedRequest ? (
-              <div className="p-6 sm:p-8 rounded-xl bg-[#171B20] border border-[#343B43] space-y-5">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-[#22C55E] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-mono text-[#9BA3AE] tabular-nums">
-                      Protocolo local · {submittedRequest.protocol}
-                    </p>
-                    <h3 className="text-xl font-bold text-[#F5F6F7] mt-1">
-                      Solicitação registrada localmente
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-lg bg-[#0A0C0F] border border-[#FF6B24]/40 text-xs sm:text-sm text-[#D5DBE3] leading-relaxed">
-                  <strong className="text-[#FF6B24]">Aviso importante:</strong> Nesta
-                  versão demonstrativa, sua solicitação foi salva apenas no armazenamento
-                  local deste navegador e <strong>ainda não foi transmitida à oficina</strong>.
-                  Você pode visualizá-la imediatamente no painel administrativo de
-                  demonstração.
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-[#0A0C0F]/60 p-4 rounded-lg border border-[#343B43]/70">
-                  <div>
-                    <span className="text-xs text-[#9BA3AE] block">Cliente</span>
-                    <span className="font-medium text-[#F5F6F7]">
-                      {submittedRequest.clientName}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-[#9BA3AE] block">WhatsApp</span>
-                    <span className="font-medium text-[#F5F6F7] tabular-nums">
-                      {submittedRequest.whatsapp}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-[#9BA3AE] block">Veículo</span>
-                    <span className="font-medium text-[#F5F6F7]">
-                      {submittedRequest.vehicleBrand} {submittedRequest.vehicleModel} (
-                      {submittedRequest.vehicleYear})
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-[#9BA3AE] block">Serviço desejado</span>
-                    <span className="font-medium text-[#F5F6F7]">
-                      {submittedRequest.desiredService}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleCopySummary}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0C0F] hover:bg-[#222830] border border-[#343B43] text-sm font-medium text-[#F5F6F7] inline-flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Copy className="w-4 h-4 text-[#FF6B24]" />
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="p-5 sm:p-8 rounded-xl bg-[#171B20] border border-[#343B43] space-y-5"
+            >
+              {lastWhatsappUrl && (
+                <div
+                  role="status"
+                  className="p-4 rounded-lg bg-[#22C55E]/10 border border-[#22C55E]/40 text-xs sm:text-sm text-[#BBF7D0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0 mt-0.5" />
                     <span>
-                      {copiedSummary ? 'Resumo copiado!' : 'Copiar resumo formatado'}
+                      Conversa no WhatsApp aberta com os dados preenchidos. Confira a
+                      mensagem e toque em <strong>ENVIAR</strong>.
                     </span>
-                  </button>
-
-                  {whatsappUrl ? (
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0C0F] text-sm font-bold inline-flex items-center justify-center gap-2"
-                    >
-                      <MessageSquareShare className="w-4 h-4" />
-                      <span>Enviar resumo via WhatsApp</span>
-                    </a>
-                  ) : (
-                    <span className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0C0F]/60 border border-[#343B43]/60 text-xs text-[#9BA3AE] inline-flex items-center justify-center">
-                      Integração direta WhatsApp aguardando número oficial
-                    </span>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedRequest(null)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] text-[#0A0C0F] text-sm font-bold cursor-pointer sm:ml-auto"
-                  >
-                    Nova solicitação
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="p-5 sm:p-8 rounded-xl bg-[#171B20] border border-[#343B43] space-y-5"
-              >
-                {submitError && (
-                  <div
-                    role="alert"
-                    className="p-3.5 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/50 text-sm text-[#FCA5A5] flex items-center gap-2.5"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{submitError}</span>
                   </div>
-                )}
+                  <a
+                    href={lastWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-[#4ADE80] underline underline-offset-4 whitespace-nowrap shrink-0"
+                  >
+                    Abrir WhatsApp novamente
+                  </a>
+                </div>
+              )}
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/50 text-sm text-[#FCA5A5] flex items-center gap-2.5"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -636,14 +571,14 @@ export function QuoteRequestSection({
                   )}
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full min-h-[50px] px-6 py-3.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] active:scale-[0.99] text-[#0A0C0F] text-sm font-bold tracking-[0.04em] uppercase transition-colors cursor-pointer"
-                >
-                  ENVIAR SOLICITAÇÃO
-                </button>
-              </form>
-            )}
+              <button
+                type="submit"
+                className="w-full min-h-[50px] px-6 py-3.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] active:scale-[0.99] text-[#0A0C0F] text-sm font-bold tracking-[0.04em] uppercase transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Solicitar orçamento</span>
+              </button>
+            </form>
           </div>
         </div>
       </div>

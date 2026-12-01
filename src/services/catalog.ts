@@ -7,6 +7,7 @@ export const BUSINESS_IDENTITY = {
   cityState: 'São Caetano do Sul – SP',
   country: 'Brasil',
   fullAddress: 'Rua Taipas, 401, Bairro Santa Maria, São Caetano do Sul – SP, Brasil',
+  whatsappNumber: '5511947095455',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Rua+Taipas%2C+401%2C+Santa+Maria%2C+S%C3%A3o+Caetano+do+Sul+-+SP',
 };

@@ -77,7 +77,7 @@ function buildInitialDemoState(): DemoDatabaseState {
     neighborhood: BUSINESS_IDENTITY.neighborhood,
     cityState: BUSINESS_IDENTITY.cityState,
     officialLogoUrl: '',
-    whatsappNumber: '',
+    whatsappNumber: BUSINESS_IDENTITY.whatsappNumber,
     displayPhone: '',
     contactEmail: '',
     openingHours: '',
@@ -578,7 +578,15 @@ class LocalDemoRepository implements IDataRepository {
           : fallback.contactMessages,
         quotes: Array.isArray(parsed.quotes) ? parsed.quotes : fallback.quotes,
         workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : fallback.workOrders,
-        settings: parsed.settings ? { ...fallback.settings, ...parsed.settings } : fallback.settings,
+        settings: parsed.settings
+          ? {
+              ...fallback.settings,
+              ...parsed.settings,
+              whatsappNumber:
+                parsed.settings.whatsappNumber?.trim() ||
+                BUSINESS_IDENTITY.whatsappNumber,
+            }
+          : fallback.settings,
       };
     } catch {
       const seeded = buildInitialDemoState();

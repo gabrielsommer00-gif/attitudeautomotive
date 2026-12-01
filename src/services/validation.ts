@@ -91,15 +91,95 @@ export function formatDateBR(dateString: string): string {
   }
 }
 
+export const OFFICIAL_WHATSAPP_NUMBER = '5511947095455';
+
+export interface QuoteWhatsAppMessageInput {
+  clientName?: string;
+  phone?: string;
+  vehicleBrand?: string;
+  vehicleModel?: string;
+  vehicleYear?: string;
+  desiredService?: string;
+  problemDescription?: string;
+  additionalInfo?: string;
+}
+
+export function buildQuoteWhatsAppMessage(
+  input?: QuoteWhatsAppMessageInput
+): string {
+  const hasCustomerData = Boolean(
+    input &&
+      (input.clientName?.trim() ||
+        input.phone?.trim() ||
+        input.vehicleBrand?.trim() ||
+        input.vehicleModel?.trim() ||
+        input.vehicleYear?.trim() ||
+        input.problemDescription?.trim())
+  );
+
+  if (!hasCustomerData) {
+    return [
+      'Olá! Gostaria de solicitar um orçamento na Attitude Centro Automotivo.',
+      '',
+      'DADOS DO CLIENTE',
+      'Nome:',
+      'Telefone:',
+      '',
+      'DADOS DO VEÍCULO',
+      'Marca:',
+      'Modelo:',
+      'Ano:',
+      '',
+      'SERVIÇO DESEJADO',
+      'Serviço solicitado:',
+      'Descrição do problema:',
+      'Informações adicionais:',
+      '',
+      'Aguardo o retorno. Obrigado!',
+    ].join('\n');
+  }
+
+  return [
+    'Olá! Gostaria de solicitar um orçamento na Attitude Centro Automotivo.',
+    '',
+    'DADOS DO CLIENTE',
+    `Nome: ${input?.clientName?.trim() || 'Não informado'}`,
+    `Telefone: ${input?.phone?.trim() || 'Não informado'}`,
+    '',
+    'DADOS DO VEÍCULO',
+    `Marca: ${input?.vehicleBrand?.trim() || 'Não informado'}`,
+    `Modelo: ${input?.vehicleModel?.trim() || 'Não informado'}`,
+    `Ano: ${input?.vehicleYear?.trim() || 'Não informado'}`,
+    '',
+    'SERVIÇO DESEJADO',
+    `Serviço solicitado: ${input?.desiredService?.trim() || 'Não informado'}`,
+    `Descrição do problema: ${input?.problemDescription?.trim() || 'Não informado'}`,
+    `Informações adicionais: ${input?.additionalInfo?.trim() || 'Nenhuma'}`,
+    '',
+    'Aguardo o retorno. Obrigado!',
+  ].join('\n');
+}
+
 export function buildWhatsAppLink(
   configuredDigits: string,
   textMessage: string
 ): string | null {
-  const digits = onlyDigits(configuredDigits);
+  const digits = onlyDigits(configuredDigits || OFFICIAL_WHATSAPP_NUMBER);
   if (digits.length < 10) {
     return null;
   }
   const normalized = digits.startsWith('55') ? digits : `55${digits}`;
   const encoded = encodeURIComponent(textMessage);
   return `https://wa.me/${normalized}?text=${encoded}`;
+}
+
+export function openWhatsAppUrl(url: string): void {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
