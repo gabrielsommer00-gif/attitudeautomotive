@@ -1,0 +1,6 @@
+{
+  "name": "Attitude Centro Automotivo",
+  "description": "Plataforma digital comercial e operacional da Attitude Centro Automotivo em São Caetano do Sul – SP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

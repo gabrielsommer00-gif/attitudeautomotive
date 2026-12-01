@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0A0C0F;
+  --color-graphite: #171B20;
+  --color-steel: #343B43;
+  --color-ice: #F5F6F7;
+  --color-ignition: #FF6B24;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #0A0C0F;
+    color: #F5F6F7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display-condensed {
+  font-family: var(--font-display);
+}
+
+/* Print styles for customer-facing quote view */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0a0c0f !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    background: #ffffff !important;
+    color: #0a0c0f !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+  }
+}
