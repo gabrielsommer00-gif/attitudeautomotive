@@ -94,69 +94,41 @@ export function formatDateBR(dateString: string): string {
 export const OFFICIAL_WHATSAPP_NUMBER = '5511947095455';
 
 export interface QuoteWhatsAppMessageInput {
-  clientName?: string;
-  phone?: string;
-  vehicleBrand?: string;
-  vehicleModel?: string;
-  vehicleYear?: string;
-  desiredService?: string;
-  problemDescription?: string;
+  clientName: string;
+  phone: string;
+  vehicleBrand: string;
+  vehicleModel: string;
+  vehicleYear: string;
+  desiredService: string;
+  problemDescription: string;
   additionalInfo?: string;
 }
 
 export function buildQuoteWhatsAppMessage(
-  input?: QuoteWhatsAppMessageInput
+  input: QuoteWhatsAppMessageInput
 ): string {
-  const hasCustomerData = Boolean(
-    input &&
-      (input.clientName?.trim() ||
-        input.phone?.trim() ||
-        input.vehicleBrand?.trim() ||
-        input.vehicleModel?.trim() ||
-        input.vehicleYear?.trim() ||
-        input.problemDescription?.trim())
-  );
-
-  if (!hasCustomerData) {
-    return [
-      'Olá! Gostaria de solicitar um orçamento na Attitude Centro Automotivo.',
-      '',
-      'DADOS DO CLIENTE',
-      'Nome:',
-      'Telefone:',
-      '',
-      'DADOS DO VEÍCULO',
-      'Marca:',
-      'Modelo:',
-      'Ano:',
-      '',
-      'SERVIÇO DESEJADO',
-      'Serviço solicitado:',
-      'Descrição do problema:',
-      'Informações adicionais:',
-      '',
-      'Aguardo o retorno. Obrigado!',
-    ].join('\n');
-  }
-
   return [
-    'Olá! Gostaria de solicitar um orçamento na Attitude Centro Automotivo.',
+    'ATITUDE AUTOMOTIVA — SOLICITAÇÃO DE ORÇAMENTO',
+    '',
+    'Olá! Gostaria de solicitar um orçamento.',
     '',
     'DADOS DO CLIENTE',
-    `Nome: ${input?.clientName?.trim() || 'Não informado'}`,
-    `Telefone: ${input?.phone?.trim() || 'Não informado'}`,
+    `Nome: ${input.clientName.trim()}`,
+    `Telefone: ${input.phone.trim()}`,
     '',
     'DADOS DO VEÍCULO',
-    `Marca: ${input?.vehicleBrand?.trim() || 'Não informado'}`,
-    `Modelo: ${input?.vehicleModel?.trim() || 'Não informado'}`,
-    `Ano: ${input?.vehicleYear?.trim() || 'Não informado'}`,
+    `Marca: ${input.vehicleBrand.trim()}`,
+    `Modelo: ${input.vehicleModel.trim()}`,
+    `Ano: ${input.vehicleYear.trim()}`,
     '',
-    'SERVIÇO DESEJADO',
-    `Serviço solicitado: ${input?.desiredService?.trim() || 'Não informado'}`,
-    `Descrição do problema: ${input?.problemDescription?.trim() || 'Não informado'}`,
-    `Informações adicionais: ${input?.additionalInfo?.trim() || 'Nenhuma'}`,
+    'SERVIÇO SOLICITADO',
+    `Serviço: ${input.desiredService.trim()}`,
+    `Descrição do tratamento desejado: ${input.problemDescription.trim()}`,
     '',
-    'Aguardo o retorno. Obrigado!',
+    'OBSERVAÇÕES',
+    `Informações adicionais: ${input.additionalInfo?.trim() || 'Nenhuma observação adicional.'}`,
+    '',
+    'Aguardo o retorno da equipe. Obrigado!',
   ].join('\n');
 }
 

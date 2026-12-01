@@ -1,10 +1,5 @@
 import { Lock } from 'lucide-react';
 import { BUSINESS_IDENTITY } from '../../services/catalog';
-import {
-  OFFICIAL_WHATSAPP_NUMBER,
-  buildQuoteWhatsAppMessage,
-  buildWhatsAppLink,
-} from '../../services/validation';
 import type { CompanySettings } from '../../types/domain';
 import { BrandMark } from '../BrandMark';
 
@@ -22,11 +17,6 @@ export function PublicFooter({
   onOpenAdmin,
 }: PublicFooterProps) {
   const year = new Date().getFullYear();
-  const quoteWhatsappUrl =
-    buildWhatsAppLink(
-      settings.whatsappNumber || OFFICIAL_WHATSAPP_NUMBER,
-      buildQuoteWhatsAppMessage()
-    ) || `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
 
   return (
     <footer className="bg-[#0A0C0F] pt-14 pb-24 md:pb-12">
@@ -58,24 +48,13 @@ export function PublicFooter({
                 { id: 'contato', label: 'Contato' },
               ].map((item) => (
                 <li key={item.id}>
-                  {item.id === 'orcamento' ? (
-                    <a
-                      href={quoteWhatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-[#FF6B24] transition-colors cursor-pointer text-left inline-block"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigateSection(item.id)}
-                      className="hover:text-[#FF6B24] transition-colors cursor-pointer text-left"
-                    >
-                      {item.label}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onNavigateSection(item.id)}
+                    className="hover:text-[#FF6B24] transition-colors cursor-pointer text-left"
+                  >
+                    {item.label}
+                  </button>
                 </li>
               ))}
             </ul>

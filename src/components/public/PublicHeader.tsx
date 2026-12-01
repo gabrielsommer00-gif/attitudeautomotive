@@ -1,29 +1,20 @@
 import { useState } from 'react';
 import { Calendar, ClipboardList, Home, Menu, Wrench, X } from 'lucide-react';
 import type { CompanySettings } from '../../types/domain';
-import {
-  OFFICIAL_WHATSAPP_NUMBER,
-  buildQuoteWhatsAppMessage,
-  buildWhatsAppLink,
-} from '../../services/validation';
 import { BrandMark } from '../BrandMark';
 
 interface PublicHeaderProps {
   settings: CompanySettings;
   onNavigateSection: (sectionId: string) => void;
-  onOpenQuoteForm?: () => void;
+  onOpenQuoteForm: () => void;
 }
 
 export function PublicHeader({
   settings,
   onNavigateSection,
+  onOpenQuoteForm,
 }: PublicHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const quoteWhatsappUrl =
-    buildWhatsAppLink(
-      settings.whatsappNumber || OFFICIAL_WHATSAPP_NUMBER,
-      buildQuoteWhatsAppMessage()
-    ) || `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
 
   const handleLinkClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -106,15 +97,16 @@ export function PublicHeader({
 
           {/* Zona 3: Ação Primária */}
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={quoteWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenQuoteForm();
+              }}
               className="hidden sm:inline-flex items-center justify-center min-h-[42px] px-5 py-2.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] active:scale-[0.99] text-[#0A0C0F] text-xs font-bold tracking-[0.04em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5F6F7]"
             >
               SOLICITAR ORÇAMENTO
-            </a>
+            </button>
 
             <button
               type="button"
@@ -149,15 +141,16 @@ export function PublicHeader({
               </button>
             ))}
             <div className="pt-2">
-              <a
-                href={quoteWhatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full min-h-[48px] px-4 py-3 rounded-lg bg-[#FF6B24] text-[#0A0C0F] text-sm font-bold uppercase tracking-[0.04em] inline-flex items-center justify-center cursor-pointer"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenQuoteForm();
+                }}
+                className="w-full min-h-[48px] px-4 py-3 rounded-lg bg-[#FF6B24] text-[#0A0C0F] text-sm font-bold uppercase tracking-[0.04em] cursor-pointer"
               >
                 SOLICITAR ORÇAMENTO
-              </a>
+              </button>
             </div>
           </div>
         )}
@@ -192,16 +185,14 @@ export function PublicHeader({
           <Calendar className="w-4 h-4" />
           <span className="text-[10px] font-medium whitespace-nowrap">Agendar</span>
         </button>
-        <a
-          href={quoteWhatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Solicitar orçamento via WhatsApp"
+        <button
+          type="button"
+          onClick={onOpenQuoteForm}
           className="h-full flex flex-col items-center justify-center gap-0.5 text-[#FF6B24] font-semibold cursor-pointer"
         >
           <ClipboardList className="w-4 h-4" />
           <span className="text-[10px] font-semibold whitespace-nowrap">Orçamento</span>
-        </a>
+        </button>
       </nav>
     </>
   );

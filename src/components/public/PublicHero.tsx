@@ -1,31 +1,20 @@
 import { useState } from 'react';
 import { ArrowRight, MapPin, Wrench } from 'lucide-react';
 import { BUSINESS_IDENTITY, REAL_PHOTOS } from '../../services/catalog';
-import {
-  OFFICIAL_WHATSAPP_NUMBER,
-  buildQuoteWhatsAppMessage,
-  buildWhatsAppLink,
-} from '../../services/validation';
 import { OptimizedPhoto } from '../OptimizedPhoto';
 
 interface PublicHeroProps {
-  whatsappNumber?: string;
-  onRequestQuote?: () => void;
+  onRequestQuote: () => void;
   onExploreServices: () => void;
   onOpenGallery?: () => void;
 }
 
 export function PublicHero({
-  whatsappNumber,
+  onRequestQuote,
   onExploreServices,
   onOpenGallery,
 }: PublicHeroProps) {
   const [heroFrame, setHeroFrame] = useState<'patio' | 'fachada'>('patio');
-  const quoteWhatsappUrl =
-    buildWhatsAppLink(
-      whatsappNumber || OFFICIAL_WHATSAPP_NUMBER,
-      buildQuoteWhatsAppMessage()
-    ) || `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
 
   const activePhoto =
     heroFrame === 'patio'
@@ -89,15 +78,14 @@ export function PublicHero({
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-              <a
-                href={quoteWhatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={onRequestQuote}
                 className="min-h-[48px] px-6 py-3.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] active:scale-[0.99] text-[#0A0C0F] text-sm font-bold tracking-[0.03em] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5F6F7]"
               >
                 <span>Solicitar orçamento</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
-              </a>
+              </button>
 
               <button
                 type="button"

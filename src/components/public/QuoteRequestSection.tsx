@@ -47,6 +47,7 @@ export function QuoteRequestSection({
     preselectedService || SERVICE_CATEGORIES[0].name
   );
   const [problemDescription, setProblemDescription] = useState('');
+  const [additionalNotes, setAdditionalNotes] = useState('');
   const [photos, setPhotos] = useState<UploadedPhotoAttachment[]>([]);
   const [lgpdConsent, setLgpdConsent] = useState(false);
 
@@ -151,6 +152,9 @@ export function QuoteRequestSection({
 
     try {
       const additionalParts: string[] = [];
+      if (additionalNotes.trim()) {
+        additionalParts.push(additionalNotes.trim());
+      }
       if (mileage.trim()) {
         additionalParts.push(`Quilometragem: ${mileage.trim()}`);
       }
@@ -168,7 +172,8 @@ export function QuoteRequestSection({
         vehicleYear,
         desiredService,
         problemDescription,
-        additionalInfo: additionalParts.join(' · ') || 'Nenhuma',
+        additionalInfo:
+          additionalParts.join(' · ') || 'Nenhuma observação adicional.',
       });
 
       const waUrl =
@@ -179,6 +184,10 @@ export function QuoteRequestSection({
 
       openWhatsAppUrl(waUrl);
 
+      const fullProblemNotes = additionalNotes.trim()
+        ? `${problemDescription.trim()}\n\nObservações: ${additionalNotes.trim()}`
+        : problemDescription;
+
       repository.submitQuoteRequest({
         clientName,
         whatsapp,
@@ -187,7 +196,7 @@ export function QuoteRequestSection({
         vehicleYear,
         mileage,
         desiredService,
-        problemDescription,
+        problemDescription: fullProblemNotes,
         photos,
         lgpdConsent,
       });
@@ -200,6 +209,7 @@ export function QuoteRequestSection({
       setVehicleYear('');
       setMileage('');
       setProblemDescription('');
+      setAdditionalNotes('');
       setPhotos([]);
       setLgpdConsent(false);
       setErrors({});
@@ -481,14 +491,14 @@ export function QuoteRequestSection({
                     htmlFor="quote-description"
                     className="block text-xs font-semibold text-[#D5DBE3] mb-1.5"
                   >
-                    Descrição do problema ou necessidade *
+                    Descrição detalhada do tratamento ou serviço desejado *
                   </label>
                   <textarea
                     id="quote-description"
                     rows={4}
                     value={problemDescription}
                     onChange={(e) => setProblemDescription(e.target.value)}
-                    placeholder="Conte o que está acontecendo com o veículo, ruídos, avisos no painel ou revisão desejada..."
+                    placeholder="Especifique detalhadamente o que deseja para o veículo, sintomas observados, ruídos, avisos no painel ou revisão..."
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0C0F] border border-[#343B43] text-sm text-[#F5F6F7] placeholder:text-[#6B7280] focus:outline-none focus:border-[#FF6B24]"
                   />
                   {errors.problemDescription && (
@@ -496,6 +506,23 @@ export function QuoteRequestSection({
                       {errors.problemDescription}
                     </p>
                   )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="quote-additional-notes"
+                    className="block text-xs font-semibold text-[#D5DBE3] mb-1.5"
+                  >
+                    Observações adicionais (opcional)
+                  </label>
+                  <textarea
+                    id="quote-additional-notes"
+                    rows={2}
+                    value={additionalNotes}
+                    onChange={(e) => setAdditionalNotes(e.target.value)}
+                    placeholder="Preferência de horário para retorno, detalhes complementares ou informações extras..."
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0C0F] border border-[#343B43] text-sm text-[#F5F6F7] placeholder:text-[#6B7280] focus:outline-none focus:border-[#FF6B24]"
+                  />
                 </div>
 
                 {/* Upload de fotografias */}
@@ -576,7 +603,7 @@ export function QuoteRequestSection({
                 className="w-full min-h-[50px] px-6 py-3.5 rounded-lg bg-[#FF6B24] hover:bg-[#E85B18] active:scale-[0.99] text-[#0A0C0F] text-sm font-bold tracking-[0.04em] uppercase transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>Solicitar orçamento</span>
+                <span>ENVIAR SOLICITAÇÃO</span>
               </button>
             </form>
           </div>

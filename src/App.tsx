@@ -148,7 +148,6 @@ export default function App() {
 
       <main className="flex-1">
         <PublicHero
-          whatsappNumber={publicSettings.whatsappNumber}
           onRequestQuote={() => navigateToSection('orcamento')}
           onExploreServices={() => navigateToSection('servicos')}
           onOpenGallery={() => navigateToSection('galeria')}
